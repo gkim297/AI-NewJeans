@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI NewJeans · 작사 스튜디오</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f2f5f1; color: #172b27; font: 16px/1.6 "Malgun Gothic", sans-serif }
+main { width: min(660px, 92%); margin: 6vh auto }
+header { border-bottom: 2px solid #254f44; padding-bottom: 1rem; margin-bottom: 1.5rem }
+header span { font: 600 15px/1.5 "DM Sans",sans-serif; color: #38705e }
+h1 { margin: .25rem 0; font-size: clamp(2rem,6vw,3.2rem); letter-spacing: -.06em }
+form, section { padding: clamp(1rem,4vw,2rem); background: white; border-radius: 14px; margin-bottom: 1rem }
+fieldset { border: 0; padding: 0; margin: 0 0 1.4rem }
+legend, label[for] { font-weight: 700; display: block; margin-bottom: .4rem }
+fieldset label { display: block; padding: .35rem 0 }
+input { accent-color: #255f4e }
+textarea { width: 100%; padding: .8rem; font: inherit; border-radius: 8px; border: 1px solid #81938d; resize: vertical }
+button { margin-top: .7rem; border: 0; background: #205441; color: white; padding: .7rem 1.25rem; border-radius: 8px; font: inherit; cursor: pointer }
+button:disabled { opacity: .6 }
+h2 { margin: 0; font-size: 1.2rem }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit }
+audio { width: 100%; margin: 1rem 0 }
+a { color: #205441 }
+</style>
+<main>
+<header><span>AI NewJeans</span><h1>작사 스튜디오</h1></header>
+<p><a href="/static/chorus.html">후렴 데모 듣기 · 한 정거장 더</a></p>
+<form id="studio">
+<fieldset><legend>서비스 유형</legend>
+<label><input type="radio" name="mode" value="1" checked> 유형 1 · 가사 생성</label>
+<label><input type="radio" name="mode" value="2"> 유형 2 · 가사 + 오디오 데모 (합성 낭독과 반주)</label>
+</fieldset>
+<label for="seed">첫 소절</label>
+<textarea id="seed" name="seed" required maxlength="240" rows="3" placeholder="새벽빛이 창가에 내려"></textarea>
+<button id="submit">생성하기</button>
+</form>
+<p id="status" role="status"></p>
+<section id="result" hidden><h2>생성된 가사</h2><pre id="lyrics"></pre>
+<div id="sound" hidden><audio controls></audio><a download="vocal-demo.wav">WAV 다운로드</a></div></section>
+</main>
+<script>
+const form = document.querySelector('form');
+const result = document.querySelector('#result');
+const sound = document.querySelector('#sound');
+const player = sound.querySelector('audio');
+const statusText = document.querySelector('#status');
+let audioUrl;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const seed = fields.get('seed').trim();
+  if (!seed) { statusText.textContent = '첫 소절을 입력해 주세요.'; return; }
+  const mode = Number(fields.get('mode'));
+  const button = document.querySelector('#submit');
+  button.disabled = true;
+  player.pause();
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  result.hidden = sound.hidden = true;
+  statusText.textContent = mode === 2 ? '가사와 오디오를 만들고 있어요…' : '가사를 쓰고 있어요…';
+  try {
+    const response = await fetch('/generate_lyrics', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({seed_text: seed, service_type: mode})
+    });
+    if (!response.ok && !response.headers.get('content-type')?.includes('application/json'))
+      throw new Error('생성에 실패했어요. 서버 상태를 확인해 주세요.');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    document.querySelector('#lyrics').textContent = data.generated_lyrics;
+    if (data.audio_wav) {
+      const bytes = Uint8Array.from(atob(data.audio_wav), c => c.charCodeAt(0));
+      audioUrl = URL.createObjectURL(new Blob([bytes], {type: 'audio/wav'}));
+      player.src = sound.querySelector('a').href = audioUrl;
+      sound.hidden = false;
+    }
+    result.hidden = false;
+    statusText.textContent = '생성이 완료됐어요.';
+  } catch (error) {
+    statusText.textContent = error.message;
+  } finally { button.disabled = false; }
+});
+</script>
+</html>

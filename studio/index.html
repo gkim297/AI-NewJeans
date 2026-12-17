@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202839">
+<title>후렴 스튜디오 · AI NewJeans</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="top"><a href="#seed">AI NewJeans</a><span>후렴 스튜디오</span></header>
+<main>
+<section class="compose" aria-labelledby="write-title">
+<div class="intro"><div class="record" aria-hidden="true"></div><div class="intro-text">
+<p class="type">유형 1 · 작사</p><h1 id="write-title">후렴 스튜디오</h1>
+<p>첫 소절을 쓰고, 마음에 드는 후렴을 골라 다듬어 보세요.</p></div></div>
+<form id="seed-form"><label for="seed">첫 소절</label>
+<div class="seedbox"><input id="seed" maxlength="64" autocomplete="off" required placeholder="한 정거장 더, 너랑 더"><button>후렴 3개 만들기</button></div>
+<div class="examples"><span>첫 소절 예시</span><button type="button">한 정거장 더, 너랑 더</button><button type="button">네 우산이 내 쪽으로 기울어</button></div>
+</form></section>
+<p id="notice" role="status"></p>
+<div id="workspace" hidden>
+<section class="sheet"><div class="sectionhead"><h2>후렴 고르기</h2><span>유형 1</span></div>
+<div id="choices" role="group" aria-label="후렴 후보"></div>
+<div class="editor-head"><h3>가사 편집</h3><button class="quiet" id="download-lyrics">가사 TXT 저장</button></div>
+<div id="lines"></div><p id="saved" class="sub" role="status"></p>
+</section>
+<section class="sheet recording"><div class="sectionhead"><h2>가창과 편곡</h2><span>유형 2</span></div>
+<p>편집한 네 줄을 두 멜로디로 들어보세요. 가창은 한글 기준 줄마다 최대 24음절이에요.</p>
+<fieldset id="engines" hidden><legend>가창 엔진</legend><div class="switch"><label><input type="radio" name="engine" value="browser" checked>브라우저 보컬</label><label><input type="radio" name="engine" value="local">Vocal: CHiAKi (DiffSinger) · 로컬</label></div></fieldset>
+<div class="toolbar"><button id="render">두 버전 만들기</button><span id="audio-status" role="status"></span></div>
+<div id="mixer" hidden>
+<fieldset><legend>멜로디</legend><div class="switch"><label><input type="radio" name="melody" value="0" checked>멜로디 A · 104 BPM</label><label><input type="radio" name="melody" value="1">멜로디 B · 96 BPM</label></div></fieldset>
+<fieldset><legend>재생 트랙</legend><div class="switch"><label><input type="radio" name="track" value="mix" checked>최종 믹스</label><label><input type="radio" name="track" value="solo">보컬 단독</label></div></fieldset>
+<p id="now-playing"></p>
+<audio id="player" controls preload="metadata"></audio>
+<a id="download-wav" class="download">선택한 트랙 WAV 저장</a>
+</div></section></div>
+<section id="comparison" class="sheet"><details><summary>〈한 정거장 더〉 보컬 비교 듣기</summary><div id="comparison-clips"><p>같은 8음절과 악보로 만든 무반주 훅이에요.</p>
+<label>기존 합성 · eSpeak + Praat<audio controls preload="none" src="comparison/legacy.wav"></audio></label>
+<label>Vocal: CHiAKi (DiffSinger)<audio controls preload="none" src="comparison/chiaki.wav"></audio></label>
+<a href="https://huggingface.co/chiakic/chiaki-diffsinger" target="_blank" rel="noopener">CHiAKi 모델 · 제작자와 이용 조건</a></div></details></section>
+</main>
+<script src="lyrics.js"></script>
+<script src="voice-bank.js" data-synth></script>
+<script src="audio.js" data-synth></script>
+<script src="app.js"></script>
+</body></html>

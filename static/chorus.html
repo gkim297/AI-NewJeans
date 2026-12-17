@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 정거장 더 · AI NewJeans</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16293c;color:#faf3dd;font-family:"Malgun Gothic",system-ui,sans-serif}
+main{max-width:790px;margin:auto;padding:clamp(24px,6vw,72px) 24px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #748192;padding-bottom:16px;font-size:.85rem;letter-spacing:.04em}
+h1{font-size:clamp(3.2rem,10vw,6rem);letter-spacing:-.095em;line-height:1.12;margin:40px 0 8px}
+.meta{font-size:.95rem;color:#c1cfdd;margin:0 0 32px}
+article{background:#fff6d9;color:#253849;border-radius:6px;padding:clamp(18px,4vw,36px);border-top:8px solid #ff7756}
+ol{list-style:none;margin:0 0 18px;padding:0}
+li{position:relative;padding:12px 0 12px 22px;font-size:clamp(1rem,3.2vw,1.65rem);font-weight:600;letter-spacing:-.045em}
+li:before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;border:2px solid #657785;background:#fff6d9;border-radius:50%;transform:translateY(-50%)}
+li.active:before{border-color:#bd452c;background:#bd452c}li.active{color:#a93b24}
+audio{width:100%;display:block}footer{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;color:#c1cfdd;font-size:.88rem}a{color:inherit}
+</style>
+</head>
+<body><main>
+<header><strong>AI NewJeans</strong><span>후렴 데모</span></header>
+<h1>한 정거장 더</h1>
+<p class="meta">신스팝 · 104 BPM · 합성 보컬</p>
+<article><ol>
+<li>한 정거장 더, 너랑 더</li>
+<li>빈자린 둘인데 우린 서 있어</li>
+<li>내릴 때를 놓친 척해 줘</li>
+<li>한 정거장 더, 너랑 더</li>
+</ol><audio controls preload="metadata" aria-label="한 정거장 더 재생" src="one-more-stop.wav"></audio></article>
+<footer><span>4줄 후렴 · 스테레오</span><a href="one-more-stop.wav" download>WAV 다운로드</a></footer>
+</main>
+<script>
+const player = document.querySelector('audio');
+const lines = document.querySelectorAll('li');
+function showLine() {
+  const phrase = Math.floor((player.currentTime * 104 / 60 - 4) / 8);
+  lines.forEach((line,i) => line.classList.toggle('active', !player.ended && phrase === i));
+}
+for (const event of ['timeupdate', 'seeked', 'ended']) player.addEventListener(event, showLine);
+</script></body></html>
